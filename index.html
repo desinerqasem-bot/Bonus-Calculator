@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة العلاوة التقريبية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        ehc: {
+                            blue: '#008BC0',
+                            dark: '#1D5184',
+                            light: '#E6F4FA'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* إخفاء أسهم الأرقام في حقل الإدخال */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+        <!-- Header -->
+        <div class="bg-ehc-light p-6 text-center border-b border-gray-200">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm text-ehc-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+                </svg>
+            </div>
+            <h1 class="text-xl font-bold text-ehc-dark">حاسبة العلاوة التقريبية</h1>
+        </div>
+
+        <div class="p-6">
+            <!-- المدخلات -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">الراتب الأساسي الحالي (ريال)</label>
+                    <div class="relative">
+                        <input type="number" inputmode="numeric" pattern="[0-9]*" id="basicSalary" placeholder="أدخل راتبك الأساسي..." class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-ehc-blue focus:border-ehc-blue outline-none transition-all" oninput="calculate()">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">تقييم الأداء المتوقع</label>
+                    <div class="grid grid-cols-1 gap-2" id="performance-buttons">
+                        <button type="button" data-value="0.00" class="perf-btn w-full text-right px-4 py-3 rounded-xl border border-gray-300 hover:border-ehc-blue hover:bg-ehc-light focus:outline-none transition-all bg-white text-gray-700">أقل من التوقعات (0%)</button>
+                        <button type="button" data-value="0.00" class="perf-btn w-full text-right px-4 py-3 rounded-xl border border-gray-300 hover:border-ehc-blue hover:bg-ehc-light focus:outline-none transition-all bg-white text-gray-700">حقق التوقعات جزئياً (0%)</button>
+                        <button type="button" data-value="0.03" class="perf-btn w-full text-right px-4 py-3 rounded-xl border border-gray-300 hover:border-ehc-blue hover:bg-ehc-light focus:outline-none transition-all bg-white text-gray-700">حقق التوقعات (3%)</button>
+                        <button type="button" data-value="0.04" class="perf-btn w-full text-right px-4 py-3 rounded-xl border border-gray-300 hover:border-ehc-blue hover:bg-ehc-light focus:outline-none transition-all bg-white text-gray-700">تجاوز التوقعات جزئياً (4%)</button>
+                        <button type="button" data-value="0.05" class="perf-btn w-full text-right px-4 py-3 rounded-xl border border-gray-300 hover:border-ehc-blue hover:bg-ehc-light focus:outline-none transition-all bg-white text-gray-700">تجاوز التوقعات (5%)</button>
+                    </div>
+                    <input type="hidden" id="performance" value="none">
+                </div>
+            </div>
+
+            <!-- النتائج -->
+            <div id="resultsCard" class="mt-8 hidden opacity-0 transition-opacity duration-500">
+                <h3 class="text-sm font-bold text-gray-400 mb-3 border-b pb-2">تفاصيل الراتب بعد العلاوة</h3>
+                
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-600">الراتب الأساسي الجديد</span>
+                        <span id="newBasic" class="font-bold text-gray-800 text-lg tracking-wider">0</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-600">بدل السكن (25%)</span>
+                        <span id="newHousing" class="font-bold text-gray-800 text-lg tracking-wider">0</span>
+                    </div>
+
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-600">بدل النقل (10%)</span>
+                        <span id="newTransport" class="font-bold text-gray-800 text-lg tracking-wider">0</span>
+                    </div>
+
+                    <div class="flex justify-between items-center text-sm pt-2 border-t border-gray-100">
+                        <span class="text-red-500">حسم التأمينات (9.75%)</span>
+                        <span id="newGosi" class="font-bold text-red-500 text-lg tracking-wider">-0</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-4 bg-gradient-to-r from-ehc-dark to-ehc-blue rounded-xl text-white shadow-lg">
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-sm opacity-90">إجمالي الراتب المتوقع</span>
+                        <span class="text-3xl font-bold tracking-wider" id="totalSalary">0 <span class="text-sm font-normal">ر.س</span></span>
+                    </div>
+                    <div class="flex justify-between items-center opacity-90 pt-2 border-t border-white/20">
+                        <span class="text-sm">مقدار الزيادة الإجمالية:</span>
+                        <span id="netIncrease" class="font-bold text-lg tracking-wider text-white bg-white/20 px-3 py-1 rounded">0 ر.س</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(num);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const perfButtons = document.querySelectorAll('.perf-btn');
+            const perfInput = document.getElementById('performance');
+
+            perfButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    perfButtons.forEach(b => {
+                        b.classList.remove('border-ehc-blue', 'bg-ehc-light', 'font-bold', 'text-ehc-dark', 'ring-2');
+                        b.classList.add('border-gray-300', 'bg-white', 'text-gray-700');
+                    });
+                    
+                    btn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+                    btn.classList.add('border-ehc-blue', 'bg-ehc-light', 'font-bold', 'text-ehc-dark', 'ring-2');
+                    
+                    perfInput.value = btn.getAttribute('data-value');
+                    calculate();
+                });
+            });
+        });
+
+        function calculate() {
+            const salaryInput = document.getElementById('basicSalary').value;
+            const perfInput = document.getElementById('performance').value;
+            const resultsCard = document.getElementById('resultsCard');
+
+            if (!salaryInput || salaryInput <= 0 || perfInput === "none") {
+                resultsCard.classList.add('hidden');
+                resultsCard.classList.remove('opacity-100');
+                return;
+            }
+
+            const currentBasic = parseFloat(salaryInput);
+            const bonusPercent = parseFloat(perfInput);
+
+            // الحسابات
+            const currentHousing = currentBasic * 0.25;
+            const currentTransport = currentBasic * 0.10;
+            const currentGosi = (currentBasic + currentHousing) * 0.0975;
+            const currentTotal = currentBasic + currentHousing + currentTransport - currentGosi;
+
+            const bonusAmount = currentBasic * bonusPercent;
+            const newBasic = currentBasic + bonusAmount;
+            const newHousing = newBasic * 0.25;
+            const newTransport = newBasic * 0.10;
+            const newGosi = (newBasic + newHousing) * 0.0975;
+            const newTotal = newBasic + newHousing + newTransport - newGosi;
+
+            const netIncrease = newTotal - currentTotal;
+
+            // تحديث الواجهة
+            document.getElementById('newBasic').innerText = formatCurrency(newBasic);
+            document.getElementById('newHousing').innerText = formatCurrency(newHousing);
+            document.getElementById('newTransport').innerText = formatCurrency(newTransport);
+            document.getElementById('newGosi').innerText = "-" + formatCurrency(newGosi);
+            document.getElementById('totalSalary').innerHTML = `${formatCurrency(newTotal)} <span class="text-sm font-normal">ر.س</span>`;
+            document.getElementById('netIncrease').innerText = `+${formatCurrency(netIncrease)} ر.س`;
+
+            resultsCard.classList.remove('hidden');
+            setTimeout(() => {
+                resultsCard.classList.add('opacity-100');
+            }, 50);
+        }
+    </script>
+</body>
+</html>
+
